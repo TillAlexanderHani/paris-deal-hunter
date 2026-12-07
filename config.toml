@@ -1,0 +1,153 @@
+# Paris Deal Hunter — configuration
+# Priorité : billets PAYÉS sur Air France / KLM / SkyTeam (ils rapportent des XP), en économie.
+# Prix en euros, par personne, aller-retour.
+
+[general]
+home = "PAR"                       # Roissy-CDG et Orly
+nearby = []
+nearby_transport = "train"
+history_days = 90
+
+# ---------------------------------------------------------------------------
+# 1. Méga deals cash SkyTeam au départ de Bordeaux (rubrique principale)
+# ---------------------------------------------------------------------------
+[skyteam_cash]
+enabled = true
+origins = "PAR"
+cabins = ["M", "W", "C"]           # économie, premium, business
+months_ahead = 11
+window_months = 3
+interval_s = 1.5
+rotate = 3                         # destinations réparties sur les 3 scans de la semaine (limite Kiwi)
+scan_days = [0, 2, 4]              # lundi, mercredi, vendredi (doit suivre le planning GitHub)
+deal_ratio = 0.55                  # économie : au moins 45 % sous le prix habituel de la route
+error_ratio = 0.40                 # « prix exceptionnel »
+# Premium / business : seulement si c'est exceptionnel ET proche du prix d'un billet éco
+premium_deal_ratio = 0.50
+premium_max_vs_economy = 1.6       # premium au plus 1,6 x le prix éco habituel de la même route
+business_max_vs_economy = 2.0
+
+[skyteam_cash.long]                # long-courriers
+min_nights = 5
+max_nights = 21
+destinations = ["NYC", "BOS", "ATL", "MIA", "LAX", "SFO", "SEA", "DTW", "YUL", "YYZ", "YVR", "YQB",
+                "MEX", "CUN", "PTP", "FDF", "PUJ", "HAV", "CAY", "SXM", "BOG", "LIM", "GRU", "EZE",
+                "PPT", "RUN", "MRU", "TNR", "CPT", "JNB", "NBO", "ZNZ", "DSS", "ABJ",
+                "DXB", "DEL", "BKK", "SIN", "HKG", "TYO", "SEL", "SGN", "MLE"]
+
+[skyteam_cash.medium]              # moyen-courriers (Air France / KLM via Paris ou Amsterdam)
+cabins = ["M"]                     # économie seulement en moyen-courrier
+min_nights = 2
+max_nights = 10
+destinations = ["ATH", "IST", "TLV", "CAI", "RAK", "CMN", "TUN", "ALG", "BEY", "EVN",
+                "HEL", "OSL", "STO", "CPH", "KEF", "DUB", "EDI", "PRG", "BUD", "WAW", "KRK", "VIE"]
+
+# Barème XP Flying Blue par trajet (à vérifier sur flyingblue.com)
+[xp]
+bands_miles = [2000, 3500, 5000]
+economy = [5, 8, 10, 12]
+premium = [10, 16, 20, 24]
+business = [15, 24, 30, 36]
+first = [20, 40, 50, 60]
+
+# ---------------------------------------------------------------------------
+# 2. Week-ends depuis Paris : 2 à 3 nuits, départ jeudi/vendredi, retour dimanche/lundi (toutes compagnies)
+# ---------------------------------------------------------------------------
+[weekend]
+enabled = true
+horizon_days = 120
+out_days = [3, 4]                  # jeudi, vendredi
+back_days = [6, 0]                 # dimanche, lundi
+min_nights = 2
+max_nights = 3
+flex_max_nights = 5                # « ça marche aussi en 4 ou 5 nuits pour X € »
+max_price_eur = 120
+min_discount_pct = 45
+interval_s = 5.0
+destinations = ["LON", "EDI", "DUB", "AMS", "BRU", "BER", "PRG", "VIE", "BUD", "KRK", "CPH", "STO",
+                "LIS", "OPO", "FAO", "FNC", "MAD", "BCN", "SVQ", "AGP", "VLC", "PMI", "IBZ", "TFS",
+                "ROM", "MIL", "VCE", "NAP", "FLR", "CTA", "PMO", "BRI", "CAG", "ATH", "MLA", "SPU",
+                "DBV", "IST", "RAK", "NCE", "AJA", "BIA"]
+
+# ---------------------------------------------------------------------------
+# 3. Billets Prime exceptionnels (rare : seulement les vraies anomalies)
+# ---------------------------------------------------------------------------
+[awards]
+program = "flyingblue"
+cabins = ["economy", "premium", "business"]
+max_stops = 1
+longhaul_min_km = 3000
+network_hubs = ["CDG", "ORY", "AMS"]
+chunk = 15
+max_pages = 30
+workers = 6
+mile_value_eur = 0.011
+
+[awards.anomaly]
+max_ratio = { economy = 0.42, premium = 0.50, business = 0.55, first = 0.55 }
+good_deal_cabins = []              # pas de « bons plans » : seulement les vraies anomalies
+good_deal_max_ratio = 0.0
+good_deal_route_ratio = 0.0
+history_ratio = 0.60
+min_history_days = 7
+fallback_model = { economy = [433.8, 0.494], premium = [650.0, 0.50], business = [865.7, 0.520], first = [1300.0, 0.52] }
+
+# ---------------------------------------------------------------------------
+# Alerte Flying Blue quotidienne (hors lundi/mercredi/vendredi aussi) : allers-retours long-courrier
+# Air France / KLM / SkyTeam au départ de Paris, mêmes règles que MAYDAY (projet Londres).
+# Un tiers des destinations chaque jour (limite Kiwi). E-mail immédiat si un deal sort du lot.
+# ---------------------------------------------------------------------------
+[fb_alert]
+enabled = true
+origins = "PAR"
+months_ahead = 11
+window_months = 3
+min_nights = 4
+max_nights = 21
+interval_s = 1.5
+
+[fb_alert.rules]
+economy_ratio = 0.65               # éco : 35 % sous le prix habituel de la ligne
+premium_ratio = 0.70               # premium : 30 % sous son prix habituel (et au plus 2 x l'éco)
+premium_cap_vs_eco = 2.0
+premium_vs_eco = 1.3               # ou premium au plus 1,3 x l'éco habituel
+business_ratio = 0.60              # business : 40 % sous son prix habituel (et au plus 3 x l'éco)
+business_cap_vs_eco = 3.0
+business_vs_eco = 1.6              # ou business au plus 1,6 x l'éco habituel
+
+# ---------------------------------------------------------------------------
+[digest]
+max_cash = 2
+max_weekends = 2
+max_awards = 1
+max_total = 3                      # au plus 3 deals par e-mail, les meilleurs toutes rubriques confondues
+travellers = 1                     # prix par personne
+greeting = ""                      # le prénom : secret EMAIL_GREETING
+resend_after_days = 14
+min_improvement_pct = 10
+subject = "Coup de bambou au départ de Paris"   # remplaçable par le secret EMAIL_SUBJECT
+
+[fx]
+USD = 0.91
+GBP = 1.17
+EUR = 1.0
+CHF = 1.06
+CAD = 0.66
+
+[metros]
+LON = ["LHR", "LGW", "LCY", "STN", "LTN", "SEN"]
+PAR = ["CDG", "ORY"]
+ROM = ["FCO", "CIA"]
+MIL = ["MXP", "LIN", "BGY"]
+STO = ["ARN", "BMA"]
+NYC = ["JFK", "EWR", "LGA"]
+TYO = ["HND", "NRT"]
+SEL = ["ICN", "GMP"]
+BRU = ["BRU", "CRL"]
+
+[hotels]
+enabled = true
+min_rating = 8.0                   # note des voyageurs sur 10
+min_reviews = 100
+max_km = 3.0                       # distance du centre-ville
+count = 2

@@ -1,0 +1,497 @@
+{
+"LIS": {
+"lat": 38.7108,
+"lon": -9.1366,
+"q": "Lisbon"
+},
+"OPO": {
+"lat": 41.1458,
+"lon": -8.611,
+"q": "Porto"
+},
+"FAO": {
+"lat": 37.017,
+"lon": -7.935,
+"q": "Faro"
+},
+"FNC": {
+"lat": 32.65,
+"lon": -16.908,
+"q": "Funchal"
+},
+"MAD": {
+"lat": 40.4168,
+"lon": -3.7038,
+"q": "Madrid"
+},
+"BCN": {
+"lat": 41.387,
+"lon": 2.17,
+"q": "Barcelona"
+},
+"PMI": {
+"lat": 39.5696,
+"lon": 2.6502,
+"q": "Palma de Mallorca"
+},
+"IBZ": {
+"lat": 38.9089,
+"lon": 1.4329,
+"q": "Ibiza"
+},
+"AGP": {
+"lat": 36.7213,
+"lon": -4.4214,
+"q": "Malaga"
+},
+"SVQ": {
+"lat": 37.3891,
+"lon": -5.9845,
+"q": "Seville"
+},
+"VLC": {
+"lat": 39.4699,
+"lon": -0.3763,
+"q": "Valencia"
+},
+"TFS": {
+"lat": 28.082,
+"lon": -16.729,
+"q": "Tenerife"
+},
+"ROM": {
+"lat": 41.9009,
+"lon": 12.4833,
+"q": "Rome"
+},
+"MIL": {
+"lat": 45.4642,
+"lon": 9.19,
+"q": "Milan"
+},
+"VCE": {
+"lat": 45.4375,
+"lon": 12.3358,
+"q": "Venice"
+},
+"NAP": {
+"lat": 40.8518,
+"lon": 14.2681,
+"q": "Naples"
+},
+"FLR": {
+"lat": 43.7696,
+"lon": 11.2558,
+"q": "Florence"
+},
+"CTA": {
+"lat": 37.5079,
+"lon": 15.083,
+"q": "Catania"
+},
+"PMO": {
+"lat": 38.1157,
+"lon": 13.3615,
+"q": "Palermo"
+},
+"BRI": {
+"lat": 41.1171,
+"lon": 16.8719,
+"q": "Bari"
+},
+"CAG": {
+"lat": 39.2238,
+"lon": 9.1217,
+"q": "Cagliari"
+},
+"ATH": {
+"lat": 37.9755,
+"lon": 23.7348,
+"q": "Athens"
+},
+"MLA": {
+"lat": 35.8989,
+"lon": 14.5146,
+"q": "Valletta"
+},
+"PRG": {
+"lat": 50.0875,
+"lon": 14.4213,
+"q": "Prague"
+},
+"BER": {
+"lat": 52.52,
+"lon": 13.405,
+"q": "Berlin"
+},
+"AMS": {
+"lat": 52.373,
+"lon": 4.8924,
+"q": "Amsterdam"
+},
+"BRU": {
+"lat": 50.8467,
+"lon": 4.3525,
+"q": "Brussels"
+},
+"DUB": {
+"lat": 53.3498,
+"lon": -6.2603,
+"q": "Dublin"
+},
+"EDI": {
+"lat": 55.9533,
+"lon": -3.1883,
+"q": "Edinburgh"
+},
+"LON": {
+"lat": 51.5074,
+"lon": -0.1278,
+"q": "London"
+},
+"CPH": {
+"lat": 55.6761,
+"lon": 12.5683,
+"q": "Copenhagen"
+},
+"SPU": {
+"lat": 43.5081,
+"lon": 16.4402,
+"q": "Split"
+},
+"DBV": {
+"lat": 42.6407,
+"lon": 18.1077,
+"q": "Dubrovnik"
+},
+"AJA": {
+"lat": 41.9192,
+"lon": 8.7386,
+"q": "Ajaccio"
+},
+"BIA": {
+"lat": 42.697,
+"lon": 9.45,
+"q": "Bastia"
+},
+"NCE": {
+"lat": 43.7009,
+"lon": 7.2683,
+"q": "Nice"
+},
+"MRS": {
+"lat": 43.2965,
+"lon": 5.3698,
+"q": "Marseille"
+},
+"LYS": {
+"lat": 45.764,
+"lon": 4.8357,
+"q": "Lyon"
+},
+"RAK": {
+"lat": 31.6295,
+"lon": -7.9811,
+"q": "Marrakech"
+},
+"FEZ": {
+"lat": 34.0331,
+"lon": -5.0003,
+"q": "Fes"
+},
+"IST": {
+"lat": 41.0082,
+"lon": 28.9784,
+"q": "Istanbul"
+},
+"TLV": {
+"lat": 32.0853,
+"lon": 34.7818,
+"q": "Tel Aviv"
+},
+"CAI": {
+"lat": 30.0444,
+"lon": 31.2357,
+"q": "Cairo"
+},
+"CMN": {
+"lat": 33.5731,
+"lon": -7.5898,
+"q": "Casablanca"
+},
+"TUN": {
+"lat": 36.8065,
+"lon": 10.1815,
+"q": "Tunis"
+},
+"ALG": {
+"lat": 36.7538,
+"lon": 3.0588,
+"q": "Algiers"
+},
+"BEY": {
+"lat": 33.8938,
+"lon": 35.5018,
+"q": "Beirut"
+},
+"EVN": {
+"lat": 40.1792,
+"lon": 44.4991,
+"q": "Yerevan"
+},
+"HEL": {
+"lat": 60.1699,
+"lon": 24.9384,
+"q": "Helsinki"
+},
+"OSL": {
+"lat": 59.9139,
+"lon": 10.7522,
+"q": "Oslo"
+},
+"STO": {
+"lat": 59.3293,
+"lon": 18.0686,
+"q": "Stockholm"
+},
+"KEF": {
+"lat": 64.1466,
+"lon": -21.9426,
+"q": "Reykjavik"
+},
+"BUD": {
+"lat": 47.4979,
+"lon": 19.0402,
+"q": "Budapest"
+},
+"WAW": {
+"lat": 52.2297,
+"lon": 21.0122,
+"q": "Warsaw"
+},
+"KRK": {
+"lat": 50.0647,
+"lon": 19.945,
+"q": "Krakow"
+},
+"VIE": {
+"lat": 48.2082,
+"lon": 16.3738,
+"q": "Vienna"
+},
+"NYC": {
+"lat": 40.758,
+"lon": -73.9855,
+"q": "New York"
+},
+"BOS": {
+"lat": 42.3601,
+"lon": -71.0589,
+"q": "Boston"
+},
+"ATL": {
+"lat": 33.749,
+"lon": -84.388,
+"q": "Atlanta"
+},
+"MIA": {
+"lat": 25.7617,
+"lon": -80.1918,
+"q": "Miami"
+},
+"LAX": {
+"lat": 34.0522,
+"lon": -118.2437,
+"q": "Los Angeles"
+},
+"SFO": {
+"lat": 37.7749,
+"lon": -122.4194,
+"q": "San Francisco"
+},
+"SEA": {
+"lat": 47.6062,
+"lon": -122.3321,
+"q": "Seattle"
+},
+"DTW": {
+"lat": 42.3314,
+"lon": -83.0458,
+"q": "Detroit"
+},
+"YUL": {
+"lat": 45.5019,
+"lon": -73.5674,
+"q": "Montreal"
+},
+"YYZ": {
+"lat": 43.6532,
+"lon": -79.3832,
+"q": "Toronto"
+},
+"YVR": {
+"lat": 49.2827,
+"lon": -123.1207,
+"q": "Vancouver"
+},
+"YQB": {
+"lat": 46.8139,
+"lon": -71.208,
+"q": "Quebec City"
+},
+"MEX": {
+"lat": 19.4326,
+"lon": -99.1332,
+"q": "Mexico City"
+},
+"CUN": {
+"lat": 21.1619,
+"lon": -86.8515,
+"q": "Cancun"
+},
+"PTP": {
+"lat": 16.2411,
+"lon": -61.5331,
+"q": "Pointe-a-Pitre"
+},
+"FDF": {
+"lat": 14.6161,
+"lon": -61.0588,
+"q": "Fort-de-France"
+},
+"PUJ": {
+"lat": 18.582,
+"lon": -68.4055,
+"q": "Punta Cana"
+},
+"HAV": {
+"lat": 23.1136,
+"lon": -82.3666,
+"q": "Havana"
+},
+"CAY": {
+"lat": 4.9224,
+"lon": -52.3135,
+"q": "Cayenne"
+},
+"SXM": {
+"lat": 18.0425,
+"lon": -63.0548,
+"q": "Sint Maarten"
+},
+"BOG": {
+"lat": 4.711,
+"lon": -74.0721,
+"q": "Bogota"
+},
+"LIM": {
+"lat": -12.0464,
+"lon": -77.0428,
+"q": "Lima"
+},
+"GRU": {
+"lat": -23.5505,
+"lon": -46.6333,
+"q": "Sao Paulo"
+},
+"EZE": {
+"lat": -34.6037,
+"lon": -58.3816,
+"q": "Buenos Aires"
+},
+"PPT": {
+"lat": -17.5516,
+"lon": -149.5585,
+"q": "Papeete"
+},
+"RUN": {
+"lat": -20.8789,
+"lon": 55.4481,
+"q": "Saint-Denis Reunion"
+},
+"MRU": {
+"lat": -20.1609,
+"lon": 57.5012,
+"q": "Port Louis"
+},
+"TNR": {
+"lat": -18.8792,
+"lon": 47.5079,
+"q": "Antananarivo"
+},
+"CPT": {
+"lat": -33.9249,
+"lon": 18.4241,
+"q": "Cape Town"
+},
+"JNB": {
+"lat": -26.2041,
+"lon": 28.0473,
+"q": "Johannesburg"
+},
+"NBO": {
+"lat": -1.2921,
+"lon": 36.8219,
+"q": "Nairobi"
+},
+"ZNZ": {
+"lat": -6.1659,
+"lon": 39.2026,
+"q": "Zanzibar"
+},
+"DSS": {
+"lat": 14.7167,
+"lon": -17.4677,
+"q": "Dakar"
+},
+"ABJ": {
+"lat": 5.36,
+"lon": -4.0083,
+"q": "Abidjan"
+},
+"DXB": {
+"lat": 25.2048,
+"lon": 55.2708,
+"q": "Dubai"
+},
+"DEL": {
+"lat": 28.6139,
+"lon": 77.209,
+"q": "New Delhi"
+},
+"BKK": {
+"lat": 13.7563,
+"lon": 100.5018,
+"q": "Bangkok"
+},
+"SIN": {
+"lat": 1.2903,
+"lon": 103.852,
+"q": "Singapore"
+},
+"HKG": {
+"lat": 22.3193,
+"lon": 114.1694,
+"q": "Hong Kong"
+},
+"TYO": {
+"lat": 35.6762,
+"lon": 139.6503,
+"q": "Tokyo"
+},
+"SEL": {
+"lat": 37.5665,
+"lon": 126.978,
+"q": "Seoul"
+},
+"SGN": {
+"lat": 10.7769,
+"lon": 106.7009,
+"q": "Ho Chi Minh City"
+},
+"MLE": {
+"lat": 4.1755,
+"lon": 73.5093,
+"q": "Male"
+}
+}
