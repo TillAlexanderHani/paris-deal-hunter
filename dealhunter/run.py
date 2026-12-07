@@ -225,8 +225,10 @@ def main(argv: list[str] | None = None) -> int:
            for s in found}
     # keep only the very best few overall (exceptional first, then biggest gap to the usual price)
     max_total = int(dg.get("max_total", 99))
-    ranked = sorted(((d.strong is False, d.ratio, s, i) for s in new for i, d in enumerate(new[s])))[:max_total]
-    keep = {(s, i) for _, _, s, i in ranked}
+    # Flying Blue first (Air France / KLM cash and miles), then the rest; within each, real anomalies first
+    ranked = sorted(((s not in ("cash", "awards"), d.strong is False, d.ratio, s, i)
+                     for s in new for i, d in enumerate(new[s])))[:max_total]
+    keep = {(s, i) for _, _, _, s, i in ranked}
     new = {s: [d for i, d in enumerate(new[s]) if (s, i) in keep] for s in new}
 
     notes = ["Miles : données seats.aero en cache, 60 jours maximum. Vérifie sur airfrance.fr avant de transférer "

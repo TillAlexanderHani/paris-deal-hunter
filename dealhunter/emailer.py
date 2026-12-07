@@ -16,10 +16,11 @@ from .models import Deal
 log = logging.getLogger(__name__)
 
 # Sections are chosen by WHO flies (the parents care about Flying Blue vs low-cost), not by data source.
+# Flying Blue first (cash Air France / KLM, then miles): that is the priority. Low-cost last.
 SECTIONS = [
     ("skyteam", "Avec Air France · KLM", "Billets payés : ils rapportent des miles et des XP Flying Blue."),
+    ("miles", "Avec les miles Flying Blue", "Billet Prime, payé en miles."),
     ("lowcost", "Petits prix low-cost", "easyJet, Volotea, Ryanair… Très bon marché, mais sans miles Flying Blue et avec le bagage en supplément."),
-    ("miles", "Avec les miles Flying Blue", "Rare. Un billet Prime peut être réservé pour un proche avec ses miles."),
 ]
 BADGE = {"skyteam": ("#eef2fa", "#14213d"), "lowcost": ("#f7f1e8", "#7a5a2e"), "miles": ("#eef5f0", "#2f5d46")}
 # airline name colour at the top of each card
@@ -179,15 +180,31 @@ def _stay(d: Deal):
         return None
 
 
+INTROS = [
+    "Voici {what} que j'ai jugé{s} intéressant{s} pour toi au départ de {home}.",
+    "J'ai repéré {what} au départ de {home} qui pourrai{ent} te plaire.",
+    "Petite sélection du jour : {what} au départ de {home}, trié{s} sur le volet.",
+    "{What} au départ de {home} cette fois-ci, à jeter un œil.",
+    "Voilà {what} qui sor{tent} vraiment du lot au départ de {home}.",
+]
+
+
+def _intro(total: int, home: str, now: dt.datetime) -> str:
+    """A slightly different opening each time (picked by date, so the same day reads the same)."""
+    one = total == 1
+    what = "un coup de bambou" if one else f"{total} coups de bambou"
+    t = INTROS[now.toordinal() % len(INTROS)]
+    return t.format(what=what, What=what[0].upper() + what[1:], home=home, s="" if one else "s",
+                    ent="t" if one else "ent", tent="t" if one else "tent")
+
+
 def render(deals: dict[str, list[Deal]], now: dt.datetime, greeting: str = "", travellers: int = 2,
            title: str = "Les coups de bambou de la semaine", home: str = "Paris") -> tuple[str, str]:
     """Returns (html, plain text)."""
     groups = group(deals)
     total = sum(map(len, groups.values()))
     hello = f"Bonjour {greeting}," if greeting else "Bonjour,"
-    intro = ("Voici " + ("le petit coup de bambou repéré" if total == 1 else f"les {total} coups de bambou repérés")
-             + f" au départ de {home}. Les prix bougent vite : si quelque chose vous tente, mieux vaut regarder "
-               "dans la journée.")
+    intro = _intro(total, home, now)
     parts, text = [], [hello, "", intro, ""]
     for key, name, sub in SECTIONS:
         items = groups[key]
