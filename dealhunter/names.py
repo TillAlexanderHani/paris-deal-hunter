@@ -136,7 +136,8 @@ def carrier_badge(airline_names: list[str]) -> tuple[str, str]:
     return "lowcost", f"{label} · low-cost, sans miles"
 
 
-AIRLINE_CODES = {"easyJet": "U2", "Ryanair": "FR", "Volotea": "V7", "Vueling": "VY", "Transavia": "TO",
+AIRLINE_CODES = {"easyJet": "U2", "Ryanair": "FR", "Volotea": "V7", "Vueling": "VY", "Vueling Airlines": "VY", "Transavia": "TO", "Iberia Express": "I2",
+                 "Aer Lingus Regional": "EI", "Volotea Airlines": "V7", "Wizz Air Malta": "W4",
                  "Transavia France": "TO", "Air France": "AF", "KLM": "KL", "HOP!": "AF", "Iberia": "IB",
                  "TAP Air Portugal": "TP", "TAP": "TP", "Wizz Air": "W6", "Aer Lingus": "EI", "Air Europa": "UX",
                  "British Airways": "BA", "Lufthansa": "LH", "Binter": "NT", "Brussels Airlines": "SN",

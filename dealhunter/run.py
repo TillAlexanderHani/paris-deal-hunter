@@ -265,7 +265,7 @@ def main(argv: list[str] | None = None) -> int:
                 d.alt = ("easyjet.com", L.easyjet(m["src"], m["dst"], d1_, d2_))
             elif codes == ["FR"]:
                 d.alt = ("ryanair.com", L.ryanair(m["src"], m["dst"], d1_, d2_))
-            elif set(codes) <= {"AF", "KL"}:
+            elif codes and set(codes) <= {"AF", "KL"}:
                 d.alt = ("airfrance.fr", L.afkl(m["src"], m["dst"], d1_, d2_))
             # replace the price line with the price of the flights actually suggested, if they differ
             if out and back:
@@ -297,7 +297,12 @@ def main(argv: list[str] | None = None) -> int:
     subject = base
     if teaser:
         dest = teaser.title.split(" · ")[0].split(" ⇄ ")[-1].split(" → ")[-1]
-        price = f"{n_(teaser.price_eur)} €" if teaser.price_eur else ""
+        if teaser.price_eur:
+            price = f"{n_(teaser.price_eur)} €"
+        else:   # award: "en Premium à 30 000 miles"
+            cab = teaser.title.split(" · ")[1] if teaser.title.count(" · ") >= 1 else ""
+            price = (f"{n_(teaser.value)} miles" if teaser.value else "")
+            dest = f"{dest} en {cab}" if cab else dest
         subject += f" : {dest}" + (f" à {price}" if price else "") + \
             (f" (et {total - 1} autre{'s' if total > 2 else ''})" if total > 1 else "")
     html_body, text_body = emailer.render(new, now, greeting, int(dg.get("travellers", 2)), home=cfg.city_name(cfg.home))

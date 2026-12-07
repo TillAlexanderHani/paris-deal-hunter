@@ -210,9 +210,10 @@ def render(deals: dict[str, list[Deal]], now: dt.datetime, greeting: str = "", t
                 text.append("Où dormir : " + " ; ".join(f"{p['name']} {p['rating']}/10, {_money(p['night'])} €/nuit"
                                                        for p in d.hotels["picks"]))
             text.append("")
-    summary = " · ".join(
-        f"{d.title.split(' · ')[0].split(' ⇄ ')[-1].split(' → ')[-1]} {_money(d.price_eur)} €"
-        for key, _, _ in SECTIONS for d in groups[key] if d.price_eur)
+    def _short(d: Deal) -> str:
+        dest = d.title.split(" · ")[0].split(" ⇄ ")[-1].split(" → ")[-1]
+        return f"{dest} {_money(d.price_eur)} €" if d.price_eur else f"{dest} {_money(d.value)} miles"
+    summary = " · ".join(_short(d) for key, _, _ in SECTIONS for d in groups[key])
     bye = "Bons voyages !"
     foot = f"Prix par personne, relevés le {_date(now)}. Tarifs les plus bas, souvent sans bagage en soute."
     body = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8">
