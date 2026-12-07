@@ -102,7 +102,7 @@ def run_fb_alert(cfg: Config, store: Store, args) -> int:
     hc = cfg.raw.get("hotels", {})
     if hc.get("enabled", True):
         ho = Hotels(float(hc.get("min_rating", 8.0)), int(hc.get("min_reviews", 100)), float(hc.get("max_km", 3.0)),
-                    int(dg.get("travellers", 2)))
+                    int(dg.get("travellers", 2)), int(hc.get("min_stars", 3)), hc.get("exclude_words"))
         for d in deals:
             m = d.meta
             d.hotels = ho.suggest(m["city"], dt.date.fromisoformat(m["checkin"]),
@@ -281,7 +281,7 @@ def main(argv: list[str] | None = None) -> int:
     hc = cfg.raw.get("hotels", {})
     if hc.get("enabled", True):
         ho = Hotels(float(hc.get("min_rating", 8.0)), int(hc.get("min_reviews", 100)), float(hc.get("max_km", 3.0)),
-                    int(dg.get("travellers", 2)))
+                    int(dg.get("travellers", 2)), int(hc.get("min_stars", 3)), hc.get("exclude_words"))
         for sec in ("cash", "weekend"):
             for d in new.get(sec, []):
                 m = d.meta

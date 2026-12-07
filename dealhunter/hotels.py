@@ -54,8 +54,14 @@ def _deals(a: dict) -> list[dict]:
 
 
 class Hotels:
-    def __init__(self, min_rating: float = 8.0, min_reviews: int = 100, max_km: float = 3.0, adults: int = 2):
+    def __init__(self, min_rating: float = 8.0, min_reviews: int = 100, max_km: float = 3.0, adults: int = 2,
+                 min_stars: int = 3, exclude_words: list[str] | None = None):
         self.min_rating, self.min_reviews, self.max_km, self.adults = min_rating, min_reviews, max_km, adults
+        self.min_stars = min_stars
+        self.exclude_words = [w.lower() for w in (exclude_words if exclude_words is not None else
+                              ["hostel", "hostal", "auberge", "dorm", "bedmates", "capsule", "pod ", "backpack",
+                               "youth", "albergue", "ostello", "jugendherberge", "a&o", "generator", "meininger",
+                               "st christopher", "wombat", "mad monkey", "selina"])]
         self._client: MCPClient | None = None
         self.calls = 0
 
@@ -103,6 +109,15 @@ class Hotels:
                 continue
             km = _eur(re.search(r"à ([\d,\.]+) km", str(a.get("distance", ""))).group(1)) \
                 if re.search(r"à ([\d,\.]+) km", str(a.get("distance", ""))) else None
+            name = str(a.get("accommodation_name", "")).lower()
+            if any(w in name for w in self.exclude_words):
+                continue                    # no hostels, dorms, capsules...
+            try:
+                stars = int(float(a.get("hotel_rating") or 0))
+            except (TypeError, ValueError):
+                stars = 0
+            if 0 < stars < self.min_stars:
+                continue                    # rated hotels must have at least min_stars (apartments have none)
             deals = _deals(a)
             if deals and _eur(deals[0].get("price_per_night")):
                 all_nights.append(_eur(deals[0].get("price_per_night")))

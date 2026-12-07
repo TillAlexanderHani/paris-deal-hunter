@@ -151,4 +151,9 @@ enabled = true
 min_rating = 8.0                   # note des voyageurs sur 10
 min_reviews = 100
 max_km = 3.0                       # distance du centre-ville
+min_stars = 3                      # hôtels classés : 3 étoiles minimum (les appartements bien notés restent proposés)
+# pas d'auberges de jeunesse ni de dortoirs (mots exclus dans le nom de l'établissement)
+exclude_words = ["hostel", "hostal", "auberge", "dorm", "bedmates", "capsule", "pod ", "backpack", "youth",
+                 "albergue", "ostello", "jugendherberge", "a&o", "generator", "meininger", "st christopher",
+                 "wombat", "mad monkey", "selina"]
 count = 2
