@@ -41,7 +41,8 @@ CITY_FR = {
     "NSI": "Yaoundé", "LBV": "Libreville", "FIH": "Kinshasa", "BZV": "Brazzaville", "NDJ": "N'Djaména",
     "DXB": "Dubaï", "AUH": "Abou Dhabi", "DOH": "Doha", "MCT": "Mascate", "RUH": "Riyad", "JED": "Djeddah",
     "BAH": "Bahreïn", "KWI": "Koweït", "DEL": "Delhi", "BOM": "Bombay", "BLR": "Bangalore", "MAA": "Chennai",
-    "HYD": "Hyderabad", "MLE": "Malé (Maldives)", "CMB": "Colombo", "BKK": "Bangkok", "HKT": "Phuket",
+    "HYD": "Hyderabad", "MLE": "Malé (Maldives)", "CMB": "Colombo", "BKK": "Bangkok", "HKT": "Phuket", "CNX": "Chiang Mai", "DAD": "Da Nang", "CEB": "Cebu",
+    "PNH": "Phnom Penh", "REP": "Siem Reap",
     "SIN": "Singapour", "KUL": "Kuala Lumpur", "CGK": "Jakarta", "DPS": "Bali", "MNL": "Manille",
     "SGN": "Hô Chi Minh-Ville", "HAN": "Hanoï", "HKG": "Hong Kong", "TPE": "Taipei", "PEK": "Pékin",
     "PKX": "Pékin", "PVG": "Shanghai", "CAN": "Canton", "XMN": "Xiamen", "TYO": "Tokyo", "HND": "Tokyo",
@@ -56,7 +57,11 @@ AIRLINES = {
     "VS": "Virgin Atlantic", "UX": "Air Europa", "MF": "Xiamen Air", "EY": "Etihad", "TO": "Transavia",
     "HV": "Transavia", "A5": "HOP!", "WF": "Widerøe", "FR": "Ryanair", "U2": "easyJet", "W6": "Wizz Air",
     "BA": "British Airways", "LH": "Lufthansa", "TP": "TAP", "IB": "Iberia", "VY": "Vueling", "LS": "Jet2",
-    "BT": "airBaltic", "AZ": "ITA Airways", "TK": "Turkish Airlines", "QR": "Qatar Airways", "EK": "Emirates",
+    "BT": "airBaltic", "AZ": "ITA Airways", "OS": "Austrian", "LX": "Swiss", "SQ": "Singapore Airlines",
+    "TG": "Thai Airways", "CX": "Cathay Pacific", "MH": "Malaysia Airlines", "PR": "Philippine Airlines",
+    "AI": "Air India", "WY": "Oman Air", "GF": "Gulf Air", "LO": "LOT", "AY": "Finnair", "CA": "Air China",
+    "CZ": "China Southern", "JL": "JAL", "NH": "ANA", "UL": "SriLankan", "FD": "Thai AirAsia", "AK": "AirAsia",
+    "VJ": "VietJet", "QH": "Bamboo Airways", "PG": "Bangkok Airways", "TK": "Turkish Airlines", "QR": "Qatar Airways", "EK": "Emirates",
 }
 
 SKYTEAM = {"AF", "KL", "DL", "KE", "AM", "AR", "CI", "MU", "GA", "KQ", "ME", "SK", "SV", "RO", "VN", "VS", "UX", "MF"}

@@ -493,5 +493,55 @@
 "lat": 4.1755,
 "lon": 73.5093,
 "q": "Male"
+},
+"HKT": {
+"lat": 7.8804,
+"lon": 98.3923,
+"q": "Phuket"
+},
+"CNX": {
+"lat": 18.7883,
+"lon": 98.9853,
+"q": "Chiang Mai"
+},
+"HAN": {
+"lat": 21.0278,
+"lon": 105.8342,
+"q": "Hanoi"
+},
+"DAD": {
+"lat": 16.0544,
+"lon": 108.2022,
+"q": "Da Nang"
+},
+"KUL": {
+"lat": 3.139,
+"lon": 101.6869,
+"q": "Kuala Lumpur"
+},
+"DPS": {
+"lat": -8.65,
+"lon": 115.2167,
+"q": "Denpasar"
+},
+"MNL": {
+"lat": 14.5995,
+"lon": 120.9842,
+"q": "Manila"
+},
+"CEB": {
+"lat": 10.3157,
+"lon": 123.8854,
+"q": "Cebu City"
+},
+"PNH": {
+"lat": 11.5564,
+"lon": 104.9282,
+"q": "Phnom Penh"
+},
+"REP": {
+"lat": 13.3671,
+"lon": 103.8448,
+"q": "Siem Reap"
 }
 }

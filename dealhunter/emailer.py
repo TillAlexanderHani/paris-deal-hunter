@@ -26,7 +26,7 @@ BADGE = {"skyteam": ("#eef2fa", "#14213d"), "lowcost": ("#f7f1e8", "#7a5a2e"), "
 # airline name colour at the top of each card
 AIRLINE_COLOUR = {"easyjet": "#e0610e", "ryanair": "#0d3a8c", "volotea": "#b0187a", "vueling": "#b8860b",
                   "transavia": "#00a16b", "air france": "#0b2f7a", "klm": "#0a7ec2"}
-KIND_COLOUR = {"skyteam": "#0b2f7a", "lowcost": "#c2570c", "miles": "#2f5d46"}
+KIND_COLOUR = {"skyteam": "#0b2f7a", "lowcost": "#c2570c", "miles": "#2f5d46", "other": "#5c6475"}
 # Quiet, premium palette: deep navy ink, one blue for destinations, a thin gold line for detail.
 INK, MUTED, LINE, BG, CARD, BUTTON, HOT = "#14213d", "#5c6475", "#e6e2d8", "#f4f3ef", "#ffffff", "#14213d", "#9c2f2f"
 DEST = "#1f5fbf"
@@ -52,11 +52,13 @@ def _money(x: float) -> str:
     return f"{x:,.0f}".replace(",", "\u202f")
 
 
-def group(deals: dict[str, list[Deal]]) -> dict[str, list[Deal]]:
-    out: dict[str, list[Deal]] = {"skyteam": [], "lowcost": [], "miles": []}
+def group(deals: dict[str, list[Deal]], sections=None) -> dict[str, list[Deal]]:
+    keys = [k for k, _, _ in (sections or SECTIONS)]
+    out: dict[str, list[Deal]] = {k: [] for k in keys}
+    fallback = "lowcost" if "lowcost" in out else keys[-1]
     for sec in ("cash", "weekend", "awards"):
         for d in deals.get(sec) or []:
-            out[d.badge_kind if d.badge_kind in out else "lowcost"].append(d)
+            out[d.badge_kind if d.badge_kind in out else fallback].append(d)
     return out
 
 
@@ -199,14 +201,16 @@ def _intro(total: int, home: str, now: dt.datetime) -> str:
 
 
 def render(deals: dict[str, list[Deal]], now: dt.datetime, greeting: str = "", travellers: int = 2,
-           title: str = "Les coups de bambou de la semaine", home: str = "Paris") -> tuple[str, str]:
+           title: str = "Les coups de bambou de la semaine", home: str = "Paris", sections=None,
+           intro: str | None = None) -> tuple[str, str]:
     """Returns (html, plain text)."""
-    groups = group(deals)
+    sections = sections or SECTIONS
+    groups = group(deals, sections)
     total = sum(map(len, groups.values()))
     hello = f"Bonjour {greeting}," if greeting else "Bonjour,"
-    intro = _intro(total, home, now)
+    intro = intro or _intro(total, home, now)
     parts, text = [], [hello, "", intro, ""]
-    for key, name, sub in SECTIONS:
+    for key, name, sub in sections:
         items = groups[key]
         if not items:
             continue
@@ -230,7 +234,14 @@ def render(deals: dict[str, list[Deal]], now: dt.datetime, greeting: str = "", t
     def _short(d: Deal) -> str:
         dest = d.title.split(" · ")[0].split(" ⇄ ")[-1].split(" → ")[-1]
         return f"{dest} {_money(d.price_eur)} €" if d.price_eur else f"{dest} {_money(d.value)} miles"
-    summary = " · ".join(_short(d) for key, _, _ in SECTIONS for d in groups[key])
+    seen, parts_ = set(), []
+    for key, _, _ in sections:
+        for d in groups[key]:
+            dest = d.title.split(" · ")[0].split(" ⇄ ")[-1].split(" → ")[-1]
+            if dest not in seen:
+                seen.add(dest)
+                parts_.append(_short(d))
+    summary = " · ".join(parts_)
     bye = "Bons voyages !"
     foot = f"Prix par personne, relevés le {_date(now)}. Tarifs les plus bas, souvent sans bagage en soute."
     body = f"""<!doctype html><html lang="fr"><head><meta charset="utf-8">

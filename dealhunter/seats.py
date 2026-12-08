@@ -53,13 +53,18 @@ class SeatsAero:
         return res
 
     # ------------------------------------------------------------------
-    def search(self, origins: list[str], dests: list[str], cabin: str, max_pages: int) -> list[Leg]:
+    def search(self, origins: list[str], dests: list[str], cabin: str, max_pages: int,
+               start: dt.date | None = None, end: dt.date | None = None) -> list[Leg]:
         today = dt.date.today()
         program = self.cfg.awards.get("program", "flyingblue")
+        last = today + dt.timedelta(days=HORIZON)
+        start = max(start or today + dt.timedelta(days=1), today + dt.timedelta(days=1))
+        end = min(end or last, last)
+        if end < start:
+            return []
         args = {
             "origins": origins[:100], "destinations": dests[:100],
-            "start_date": (today + dt.timedelta(days=1)).isoformat(),
-            "end_date": (today + dt.timedelta(days=HORIZON)).isoformat(),
+            "start_date": start.isoformat(), "end_date": end.isoformat(),
             "cabin": cabin, "max_stops": int(self.cfg.awards.get("max_stops", 1)),
             "programs": [program], "max_results": 50, "sort": "mileage_cost", "offset": 0,
         }

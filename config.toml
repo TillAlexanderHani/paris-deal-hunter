@@ -116,6 +116,29 @@ business_cap_vs_eco = 3.0
 business_vs_eco = 1.6              # ou business au plus 1,6 x l'éco habituel
 
 # ---------------------------------------------------------------------------
+# Voyage ciblé : dates fixes + une région. E-mail tout de suite, puis chaque jour jusqu'au départ
+# seulement si un prix baisse (8 %) ou si une meilleure option apparaît.
+# ---------------------------------------------------------------------------
+[trip]
+enabled = true
+name = "l'Asie du Sud-Est"
+title = "Ton voyage en Asie du Sud-Est"
+subject = "Asie du Sud-Est (14 janv. → 5 févr.)"
+start = "2027-01-14"               # départ au plus tôt
+end = "2027-02-05"                 # retour au plus tard
+min_nights = 7
+max_nights = 22
+max_stops = 1
+cabins = ["economy"]               # cash : économie (ajoute "premium" ou "business" si besoin)
+award_cabins = ["economy", "premium", "business"]
+top_cheapest = 3                   # les 3 destinations les moins chères
+top_flying_blue = 2                # + les 2 meilleures options Air France / KLM / SkyTeam
+min_cents_per_mile = 1.0           # billet Prime affiché seulement si le mile vaut au moins 1 c€ face au cash
+min_improvement_pct = 8
+interval_s = 1.5
+destinations = ["BKK", "HKT", "CNX", "SGN", "HAN", "DAD", "SIN", "KUL", "DPS", "MNL", "CEB", "PNH", "REP"]
+
+# ---------------------------------------------------------------------------
 [digest]
 max_cash = 2
 max_weekends = 2

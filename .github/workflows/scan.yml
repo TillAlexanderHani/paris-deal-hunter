@@ -11,6 +11,8 @@ on:
     # Alerte Flying Blue quotidienne (e-mail seulement si un deal Air France / KLM sort du lot), + secours
     - cron: "7 16 * * *"
     - cron: "27 19 * * *"
+    # Voyage ciblé (config [trip]) : chaque jour jusqu'au départ, e-mail seulement si c'est mieux
+    - cron: "41 7 * * *"
   workflow_dispatch:
     inputs:
       mode:
@@ -28,6 +30,10 @@ on:
         default: false
       fb_alert:
         description: "Lancer l'alerte Flying Blue seulement (allers-retours Air France / KLM depuis Bordeaux)"
+        type: boolean
+        default: false
+      trip:
+        description: "Voyage ciblé seulement (dates + région de la section [trip])"
         type: boolean
         default: false
       test_email:
@@ -97,8 +103,11 @@ jobs:
           MODE: ${{ github.event_name == 'schedule' && 'deep' || inputs.mode }}
           SCHED: ${{ github.event.schedule }}
           FB: ${{ inputs.fb_alert }}
+          TRIP: ${{ inputs.trip }}
         run: |
-          if [ "$SCHED" = "7 16 * * *" ] || [ "$SCHED" = "27 19 * * *" ]; then
+          if [ "$SCHED" = "41 7 * * *" ] || [ "$TRIP" = "true" ]; then
+            python -m dealhunter --trip
+          elif [ "$SCHED" = "7 16 * * *" ] || [ "$SCHED" = "27 19 * * *" ]; then
             python -m dealhunter --fb-alert --once-a-day
           elif [ "$FB" = "true" ]; then
             python -m dealhunter --fb-alert
@@ -111,7 +120,7 @@ jobs:
         run: |
           git config user.name "deal-hunter-bot"
           git config user.email "deal-hunter-bot@users.noreply.github.com"
-          git add state/ reports/latest.md reports/email.html
+          git add state/ reports/
           git diff --cached --quiet && exit 0
           git commit -m "scan $(date -u +%Y-%m-%dT%H:%MZ) [skip ci]"
           for i in 1 2 3; do git pull --rebase -X theirs && git push && break; sleep 5; done

@@ -81,6 +81,61 @@ def rt_from_dict(d: dict) -> RoundTrip:
     return RoundTrip(**d)
 
 
+def run_trip(cfg: Config, store: Store, args) -> int:
+    """Targeted trip e-mail: best prices for fixed dates and a region; re-sent only when better."""
+    from . import trip as T
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    ts = T.TripScan(cfg)
+    if not ts.active(now.date()):
+        print("Voyage ciblé inactif ou déjà commencé : rien à faire.")
+        return 0
+    t = cfg.raw["trip"]
+    deals = T.build_deals(cfg, ts.cash(), ts.awards())
+    fresh = [d for d in deals if args.all or store.should_alert(d.key, d.value, float(t.get("min_improvement_pct", 8)), 30, now)]
+    if not fresh:
+        print("(rien de mieux depuis le dernier e-mail)")
+        return 0
+    dg = cfg.digest
+    hc = cfg.raw.get("hotels", {})
+    if hc.get("enabled", True):
+        ho = Hotels(float(hc.get("min_rating", 8.0)), int(hc.get("min_reviews", 100)), float(hc.get("max_km", 3.0)),
+                    int(dg.get("travellers", 1)), int(hc.get("min_stars", 3)), hc.get("exclude_words"))
+        done: dict = {}
+        for d in fresh:
+            m = d.meta
+            if m["city"] not in done:
+                done[m["city"]] = ho.suggest(m["city"], dt.date.fromisoformat(m["checkin"]),
+                                             dt.date.fromisoformat(m["checkout"]), int(hc.get("count", 2)))
+            d.hotels = done[m["city"]]
+    name = t.get("name", "ton voyage")
+    window = f"{T.names.day(ts.start)} et le {T.names.day(ts.end)}"
+    greeting = os.getenv("EMAIL_GREETING") or dg.get("greeting", "")
+    cheapest = min((d for d in fresh if d.price_eur), key=lambda d: d.price_eur, default=None)
+    subject = f"{t.get('subject', 'Ton voyage')} : " + (
+        f"{cheapest.title.split(' · ')[0].split(' ⇄ ')[-1]} dès {n_(cheapest.price_eur)} €" if cheapest else name)
+    sections = [("skyteam", "Avec Air France · KLM · SkyTeam", "Billets payés : ils rapportent des miles et des XP Flying Blue."),
+                ("miles", "Avec les miles Flying Blue", "Billet Prime aller-retour, payé en miles."),
+                ("other", "Les moins chers, toutes compagnies", "Hors Flying Blue : pas de miles ni d'XP.")]
+    intro = (f"J'ai regardé {name} pour tes dates, entre le {window}, séjour de {ts.nmin} à {ts.nmax} nuits. "
+             "Voici ce qui ressort.")
+    html_body, text_body = emailer.render({"cash": [d for d in fresh if d.section == "cash"],
+                                           "awards": [d for d in fresh if d.section == "awards"]},
+                                          now, greeting, int(dg.get("travellers", 1)),
+                                          title=t.get("title", name), home=cfg.city_name(cfg.home),
+                                          sections=sections, intro=intro)
+    os.makedirs("reports", exist_ok=True)
+    with open(os.path.join("reports", "trip.html"), "w") as f:
+        f.write(html_body)
+    if args.dry_run:
+        print(subject)
+        print(text_body)
+        return 0
+    if emailer.send(subject, html_body, text_body):
+        for d in fresh:
+            store.mark_alerted(d.key, d.value, now)
+    return 0
+
+
 def run_fb_alert(cfg: Config, store: Store, args) -> int:
     """Daily: Flying Blue round trips from Paris that clearly beat the market -> e-mail now."""
     from . import fbalert
@@ -137,6 +192,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--test-email", action="store_true", help="renvoie le dernier e-mail généré et s'arrête")
     ap.add_argument("--once-a-day", action="store_true", help="ne fait rien si le scan du jour a déjà tourné")
     ap.add_argument("--fb-alert", action="store_true", help="alerte Flying Blue quotidienne (e-mail immédiat)")
+    ap.add_argument("--trip", action="store_true", help="voyage ciblé (dates + région) : e-mail si mieux")
     ap.add_argument("-v", "--verbose", action="store_true")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO,
@@ -159,6 +215,10 @@ def main(argv: list[str] | None = None) -> int:
 
     cfg = Config(args.config)
     store = Store(args.db)
+    if args.trip:
+        rc = run_trip(cfg, store, args)
+        store.close()
+        return rc
     if args.fb_alert:
         rc = run_fb_alert(cfg, store, args)
         store.close()
