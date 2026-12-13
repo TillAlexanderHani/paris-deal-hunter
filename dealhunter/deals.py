@@ -209,6 +209,18 @@ def cheapest_return(daily, cabin, far, homes, min_n=4, max_n=21):
 # ---------------------------------------------------------------------------
 # 2. SkyTeam cash round trips
 # ---------------------------------------------------------------------------
+# Realistic ceiling for a round-trip "usual" price, from observed SkyTeam markets (EUR per km one-way).
+# Protects against months where Kiwi only finds odd, expensive itineraries.
+CAP_PER_KM = {"economy": 0.14, "premium": 0.35, "business": 0.75, "first": 1.2}
+
+
+def market_cap(cfg: Config, origin_city: str, dest_city: str, cabin: str) -> float | None:
+    km = cfg.distance_km(origin_city, dest_city)
+    if not math.isfinite(km) or km <= 0:
+        return None
+    return CAP_PER_KM.get(cabin, 0.14) * km + 150
+
+
 def xp_of(cfg: Config, rt: RoundTrip) -> tuple[int, int]:
     xp = uxp = 0
     for a, b, carrier, cabin in rt.segments:
@@ -245,7 +257,8 @@ def cash_deals(cfg: Config, trips: list[RoundTrip], store: Store, today: dt.date
             store.record_min("cash_rt", cabin, o, d, statistics.median(prices), today)
         ref = prices + ([usual_hist] if usual_hist else [])
         if len(ref) >= 3:
-            usual[(cabin, o, d)] = statistics.median(ref)
+            cap = market_cap(cfg, o, d, cabin)
+            usual[(cabin, o, d)] = min(statistics.median(ref), cap) if cap else statistics.median(ref)
 
     deals = []
     for (cabin, o, d), ts in by_route.items():

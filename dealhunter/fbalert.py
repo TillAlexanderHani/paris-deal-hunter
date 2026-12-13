@@ -90,7 +90,11 @@ class Mayday:
         """Usual price = median of this scan's other months and the last 30 days of history."""
         hist, _ = store.usual(KIND, cabin, self.cfg.home, dest, today)
         ref = list(today_prices) + ([hist] if hist else [])
-        return statistics.median(ref) if len(ref) >= 3 else None
+        if len(ref) < 3:
+            return None
+        from .deals import market_cap
+        cap = market_cap(self.cfg, self.cfg.home, dest, cabin)
+        return min(statistics.median(ref), cap) if cap else statistics.median(ref)
 
     def verdict(self, cabin: str, price: float, usual: float | None, eco: float | None) -> str | None:
         r = self.c.get("rules", {})
