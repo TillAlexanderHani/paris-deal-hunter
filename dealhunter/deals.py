@@ -173,6 +173,10 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
                           title, lines, links))
         deals[-1].badge_kind = "miles"
         deals[-1].badge = "Billet Prime Flying Blue · payé en miles"
+        if out:   # what the montage needs: the outbound award and any award round trip found
+            deals[-1].meta = {"cabin": cabin, "far": far, "home": out[0], "out_date": first.date.isoformat(),
+                              "miles": main["floor"], "taxes": first.taxes_eur,
+                              "rt": [rt[0], rt[1], rt[2].isoformat(), rt[3].isoformat()] if rt else None}
         deals[-1].strong = main["strong"]
         deals[-1].both = bool(out and back)
 

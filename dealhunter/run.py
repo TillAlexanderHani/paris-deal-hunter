@@ -15,7 +15,9 @@ from . import deals as D
 from . import digest, emailer, notify
 from . import links as L
 from . import names
+from . import partner
 from .hotels import Hotels
+from .montage import Montage
 from .names import n as n_
 from .config import ROOT, Config
 from .kiwi import KiwiSkyTeam
@@ -27,16 +29,22 @@ from .store import Store
 log = logging.getLogger("dealhunter")
 
 
-def award_jobs(cfg: Config, network: list[str]) -> list[tuple[list[str], list[str], str]]:
+def longhaul_airports(cfg: Config, network: list[str]) -> tuple[list[str], list[str]]:
     aw = cfg.awards
     min_km = float(aw.get("longhaul_min_km", 3000))
-    homes = cfg.home_group
-    home_airports = {a for h in homes for a in cfg.expand(h)}
+    home_airports = [a for h in cfg.home_group for a in cfg.expand(h)]
     far = [a for a in network if a not in home_airports
-           and min_km <= cfg.distance_km("PAR", a) < float("inf")]
+           and min_km <= cfg.distance_km(cfg.home, a) < float("inf")]
+    return home_airports, far
+
+
+def award_jobs(cfg: Config, network: list[str], longhaul: bool = True) -> list[tuple[list[str], list[str], str]]:
+    aw = cfg.awards
+    homes = cfg.home_group
+    _, far = longhaul_airports(cfg, network)
     chunk = int(aw.get("chunk", 15))
     jobs = []
-    for cabin in aw.get("cabins", ["economy", "business"]):
+    for cabin in (aw.get("cabins", ["economy", "business"]) if longhaul else []):
         only = aw.get("home_destinations", {})      # seats.aero only searches routes it tracks
         for h in homes:
             origins = cfg.expand(h)
@@ -252,7 +260,24 @@ def main(argv: list[str] | None = None) -> int:
     with ThreadPoolExecutor(max_workers=3) as ex:
         f_week = ex.submit(scan_weekend_cash) if deep and cfg.weekend.get("enabled", True) else None
         f_sky = ex.submit(scan_skyteam) if deep and cfg.skyteam_cash.get("enabled", True) else None
-        award_legs = sa.scan(award_jobs(cfg, network))
+        if partner.available() and not deep:
+            award_legs = sa.scan(award_jobs(cfg, network, longhaul=False))
+        elif partner.available():
+            # seats.aero Pro: long-haul awards ~1 year ahead, from the home airports only
+            homes_ap, far = longhaul_airports(cfg, network)
+            ps = partner.PartnerSeats(cfg, int(cfg.awards.get("pro_max_calls", 250)))
+            award_legs = ps.scan(homes_ap, far, cfg.awards.get("cabins", ["economy", "premium", "business"]),
+                                 int(cfg.awards.get("pro_days", 330)))
+            stats["seats.aero-pro"] = ps.calls
+            award_legs += sa.scan(award_jobs(cfg, network, longhaul=False))
+        else:
+            award_legs = sa.scan(award_jobs(cfg, network))
+        min_ahead = int(cfg.awards.get("min_days_ahead", 0))
+        caps = cfg.awards.get("max_miles", {})
+        award_legs = [l for l in award_legs
+                      if (not min_ahead or l.date >= today + dt.timedelta(days=min_ahead) or l.cabin == "economy"
+                          and l.dest_city in set(cfg.weekend.get("destinations", [])))
+                      and (l.cabin not in caps or l.miles <= int(caps[l.cabin]))]
         stats["seats.aero"] = sa.calls
         week_cash = f_week.result() if f_week else None
         sky = f_sky.result() if f_sky else None
@@ -302,6 +327,13 @@ def main(argv: list[str] | None = None) -> int:
     if os.getenv("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
             f.write(report)
+
+    # miles: outbound award + best way back (award or cash one-way), valued against the cost of a mile
+    if new.get("awards") and cfg.awards.get("montage", True):
+        mc = Montage(cfg)
+        new["awards"] = mc.apply(new["awards"], 100 * cfg.mile_value,
+                                 float(cfg.awards.get("min_cents_per_mile", 1.1)))
+        stats["kiwi-montage"] = mc.calls
 
     # short trips: the cheapest flights of the day (times shown for information) and the airline;
     # only for the few deals actually sent (2 calls each)
