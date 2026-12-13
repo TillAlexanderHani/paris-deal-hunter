@@ -145,6 +145,9 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
             title = f"{far_name} → {cfg.city_name(back[0])}"
         title += f" · {CABIN_FR.get(cabin, cabin)} · {carriers}"
 
+        # "anomaly" only if it is also far below what this very line usually costs over the year
+        if main["n_seen"] >= 5 and main["floor"] > 0.75 * main["typical"]:
+            main["strong"] = False
         tag = "Anomalie — " if main["strong"] else ""
         hi = (f"{n(main['cap'])}+" if main["hi"] > main["cap"] else n(round_to(main["hi"], 500)))
         typ = (f"le plus souvent plus de {n(main['cap'])}" if main["typical"] >= main["cap"]
