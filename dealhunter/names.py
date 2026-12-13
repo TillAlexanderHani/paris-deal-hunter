@@ -50,7 +50,7 @@ CITY_FR = {
     "PER": "Perth",
 }
 
-AIRLINES = {
+AIRLINES = {"TW": "T'way Air", "TR": "Scoot", "JQ": "Jetstar", "3K": "Jetstar Asia", "ZG": "Zipair", "7C": "Jeju Air", "MM": "Peach", "QZ": "Indonesia AirAsia", "D7": "AirAsia X", "5J": "Cebu Pacific", "Z2": "Philippines AirAsia", "OD": "Batik Air Malaysia", "ID": "Batik Air", "SL": "Thai Lion Air", "WE": "Thai Smile", "BR": "EVA Air", "OZ": "Asiana", "LY": "El Al", "W4": "Wizz Air", "V7": "Volotea", 
     "AF": "Air France", "KL": "KLM", "DL": "Delta", "KE": "Korean Air", "AM": "Aeroméxico",
     "AR": "Aerolíneas Argentinas", "CI": "China Airlines", "MU": "China Eastern", "GA": "Garuda",
     "KQ": "Kenya Airways", "ME": "MEA", "SK": "SAS", "SV": "Saudia", "RO": "Tarom", "VN": "Vietnam Airlines",
@@ -153,8 +153,12 @@ def airline_codes(airline_names: list[str]) -> list[str]:
     out = []
     for x in airline_names:
         for a in x.replace("&", ",").split(","):
+            if not a.strip():
+                continue
             c = AIRLINE_CODES.get(a.strip())
-            if c and c not in out:
+            if not c:   # one unknown airline: no filter at all rather than a link to the wrong airline
+                return []
+            if c not in out:
                 out.append(c)
     return out
 

@@ -87,7 +87,7 @@ pro_days = 330
 pro_max_calls = 250                # par scan complet (lun/mer/ven) ; quota de la clé partagé avec les autres projets
 min_days_ahead = 21                # pas de long-courrier qui part dans moins de 3 semaines
 # plafond de miles par aller (petit solde : pas de business à plus de 100 000 miles)
-max_miles = { economy = 40000, premium = 70000, business = 100000 }
+max_miles = { economy = 40000, premium = 70000, business = 120000 }
 montage = true                     # aller en miles + meilleur retour (miles ou aller simple éco cash), chiffré
 min_cents_per_mile = 1.1           # écarte un billet Prime si le mile y vaut moins de 1,1 c€ face au cash
 

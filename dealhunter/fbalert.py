@@ -92,9 +92,7 @@ class Mayday:
         ref = list(today_prices) + ([hist] if hist else [])
         if len(ref) < 3:
             return None
-        from .deals import market_cap
-        cap = market_cap(self.cfg, self.cfg.home, dest, cabin)
-        return min(statistics.median(ref), cap) if cap else statistics.median(ref)
+        return statistics.median(ref)
 
     def verdict(self, cabin: str, price: float, usual: float | None, eco: float | None) -> str | None:
         r = self.c.get("rules", {})
@@ -148,6 +146,11 @@ class Mayday:
                     continue
                 t = min(pw, key=lambda x: x["price"])
                 why = self.verdict(cabin, t["price"], usual[cabin], eco_low)
+                # detect on the real market, but the price must also be clearly under a realistic usual price
+                from .deals import market_cap
+                cap = market_cap(self.cfg, self.cfg.home, dest, cabin)
+                if why == "below_usual" and cap and t["price"] > 0.85 * min(usual[cabin], cap):
+                    why = None
                 log.info("%s %-8s best %5.0f € usual %s cheapest eco %s -> %s", dest, cabin, t["price"],
                          f"{usual[cabin]:.0f}" if usual[cabin] else "-",
                          f"{eco_low:.0f}" if eco_low else "-", why or "no")
@@ -178,7 +181,10 @@ def to_deal(cfg: Config, a: dict):
     if a["why"] == "near_eco":
         detail = f"presque le prix d'un billet éco, à partir de {n(a['eco'])} € sur cette ligne"
     else:
-        detail = f"habituellement ~{n(a['usual'])} € sur cette ligne"
+        from .deals import market_cap
+        cap = market_cap(cfg, cfg.home, a["dest"], a["cabin"])
+        shown = min(a["usual"], cap) if cap else a["usual"]
+        detail = f"habituellement ~{n(round(shown / 10) * 10)} € sur cette ligne"
     hubs = [s[1] for s in a.get("segments", [])[:2] if s[1] not in cfg.expand(a["dest"]) and s[1] != a["origin"]][:1]
     via = f", escale à {cfg.city_name(cfg.city_of(hubs[0]))}" if hubs else ", vol direct"
     pts = xp(cfg, a)

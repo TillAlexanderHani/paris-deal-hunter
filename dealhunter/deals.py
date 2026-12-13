@@ -66,6 +66,9 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
     good_cabins = set(an.get("good_deal_cabins", ["business", "first"]))
     good_model = float(an.get("good_deal_max_ratio", 0.65))
     good_route = float(an.get("good_deal_route_ratio", 0.5))
+    # nobody pays more than this for a one-way award: above it, the "usual" price is meaningless
+    realistic = {"economy": 40000, "premium": 70000, "business": 120000, "first": 150000}
+    realistic.update({k: int(v) for k, v in aw.get("realistic_max", {}).items()})
 
     # daily minimum per (cabin, direction, home city, far city, date)
     daily: dict[tuple, dict[dt.date, Leg]] = defaultdict(dict)
@@ -111,10 +114,13 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
         r_route = floor / route_med if route_med else 1.0
         strong = r_model <= float(max_ratio.get(cabin, 0.5)) or (r_hist is not None and r_hist <= hist_ratio)
         good = (cabin in good_cabins and r_model <= good_model and r_route <= good_route)
-        if strong or good:
-            usual = max(model, usual_hist or 0, route_med or 0)
+        cap = realistic.get(cabin, 120000)
+        if (strong or good) and floor <= cap:
+            usual = min(max(model, usual_hist or 0, route_med or 0), cap)
+            typical = min(route_med or usual, cap)
             flagged[key] = dict(floor=floor, usual=usual, ratio=floor / usual, r_hist=r_hist, n_days=n_days,
-                                strong=strong, r_model=r_model,
+                                strong=strong, r_model=r_model, cap=cap, typical=typical,
+                                hi=prices[-1], n_seen=len(prices), n_floor=sum(1 for x in prices if x <= floor * 1.02),
                                 legs=sorted((l for l in days.values() if l.miles == floor), key=lambda l: l.date))
 
     # one deal per (cabin, far city): best home for each direction
@@ -139,12 +145,18 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
             title = f"{far_name} → {cfg.city_name(back[0])}"
         title += f" · {CABIN_FR.get(cabin, cabin)} · {carriers}"
 
-        pct = 100 * (1 - main["ratio"])
-        since = (f", le plus bas depuis {main['n_days']} j" if main["r_hist"] is not None
-                 and main["r_hist"] <= hist_ratio else "")
         tag = "Anomalie — " if main["strong"] else ""
-        lines = [f"{tag}{n(main['floor'])} miles + {n(first.taxes_eur)} € l'aller "
-                 f"(habituellement ~{n(round_to(main['usual'], 500))}, −{pct:.0f} %{since})"]
+        hi = (f"{n(main['cap'])}+" if main["hi"] > main["cap"] else n(round_to(main["hi"], 500)))
+        typ = (f"le plus souvent plus de {n(main['cap'])}" if main["typical"] >= main["cap"]
+               else f"en général ~{n(round_to(main['typical'], 500))}")
+        rng = (f"sur 12 mois : de {n(main['floor'])} à {hi} miles, {typ}" if main["n_seen"] >= 5
+               else f"en général ~{n(round_to(main['usual'], 500))} miles")
+        lines = [f"{tag}{n(main['floor'])} miles + {n(first.taxes_eur)} € l'aller ({rng})"]
+        if main["n_seen"] >= 20 and main["n_floor"] <= max(3, main["n_seen"] // 20):
+            lines.append(f"Ce prix-là : {main['n_floor']} jour{'s' if main['n_floor'] > 1 else ''} sur "
+                         f"{main['n_seen']} disponibles dans l'année, le plancher de la ligne")
+        elif main["r_hist"] is not None and main["r_hist"] <= hist_ratio:
+            lines.append(f"Le plus bas vu sur cette ligne depuis {main['n_days']} jours")
         dates = []
         if out:
             dates.append(("Aller " if back else "") + names.date_list([x.date for x in out[1]["legs"]], 6))
@@ -155,9 +167,12 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
             dates.append(label + names.date_list([x.date for x in b_legs], 6) + extra)
         lines.append(" — ".join(dates))
         tail = []
-        rt = cheapest_return(daily, cabin, far, cfg.home_group)
-        if rt:
-            tail.append(f"A/R dès {n(rt[0])} miles + {n(rt[1])} €")
+        lo, hi_n = return_window(cfg, cfg.distance_km(main_home, far))
+        if out:
+            d_main, comp = best_complement(cfg, daily, far, "back", [x.date for x in out[1]["legs"]], lo, hi_n)
+        else:
+            d_main, comp = best_complement(cfg, daily, far, "out", [x.date for x in back[1]["legs"]], lo, hi_n)
+        main_leg = next(x for x in main["legs"] if x.date == d_main)
         if main_home != cfg.home:
             tr = cfg.raw.get("general", {}).get("nearby_transport", "train")
             via = (f"{tr} jusqu’{names.a(home_name)}" if out else f"Arrivée {names.a(home_name)}, puis {tr}")
@@ -173,10 +188,11 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
                           title, lines, links))
         deals[-1].badge_kind = "miles"
         deals[-1].badge = "Billet Prime Flying Blue · payé en miles"
-        if out:   # what the montage needs: the outbound award and any award round trip found
-            deals[-1].meta = {"cabin": cabin, "far": far, "home": out[0], "out_date": first.date.isoformat(),
-                              "miles": main["floor"], "taxes": first.taxes_eur,
-                              "rt": [rt[0], rt[1], rt[2].isoformat(), rt[3].isoformat()] if rt else None}
+        if set(first.carriers) - {"AF", "KL"}:
+            deals[-1].badge = f"Billet Prime Flying Blue · vol {carriers}, réservable avec tes miles"
+        deals[-1].meta = {"cabin": cabin, "far": far, "home": main_home, "direction": "out" if out else "back",
+                          "date": d_main.isoformat(), "miles": main["floor"], "taxes": main_leg.taxes_eur,
+                          "window": [lo, hi_n], "award_comp": comp}
         deals[-1].strong = main["strong"]
         deals[-1].both = bool(out and back)
 
@@ -185,6 +201,35 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
     log.info("award anomalies: %d routes flagged, %d deals (models %s)", len(flagged), len(deals),
              {c: (round(a, 1), round(b, 3)) for c, (a, b) in models.items()})
     return deals
+
+
+def return_window(cfg: Config, km: float) -> tuple[int, int]:
+    """Smart trip length: Europe / medium haul 2-21 nights, long haul 7-31 nights."""
+    rw = cfg.awards.get("return_window", {})
+    short, long_ = rw.get("short", [2, 21]), rw.get("long", [7, 31])
+    return tuple(short) if km < float(rw.get("long_km", 4000)) else tuple(long_)
+
+
+def best_complement(cfg: Config, daily, far: str, direction: str, dates: list[dt.date], lo: int, hi: int):
+    """For each candidate date of the anomaly, the cheapest award leg the other way (any cabin) inside the
+    trip window, valued at your cost of a mile. Returns (chosen anomaly date, complement or None)."""
+    mv = cfg.mile_value
+    best_date, best = dates[0], None
+    for d0 in dates:
+        if direction == "back":
+            span = [d0 + dt.timedelta(days=k) for k in range(lo, hi + 1)]
+        else:
+            span = [d0 - dt.timedelta(days=k) for k in range(lo, hi + 1)]
+        for (cab, dr, h, f), days in daily.items():
+            if f != far or dr != direction or h not in cfg.home_group:
+                continue
+            for d in span:
+                l = days.get(d)
+                if l and (best is None or l.miles * mv + l.taxes_eur < best["cost"]):
+                    best = {"miles": l.miles, "taxes": l.taxes_eur, "date": d.isoformat(), "cabin": cab,
+                            "carriers": list(l.carriers), "cost": l.miles * mv + l.taxes_eur}
+                    best_date = d0
+    return best_date, best
 
 
 def cheapest_return(daily, cabin, far, homes, min_n=4, max_n=21):
@@ -257,16 +302,19 @@ def cash_deals(cfg: Config, trips: list[RoundTrip], store: Store, today: dt.date
             store.record_min("cash_rt", cabin, o, d, statistics.median(prices), today)
         ref = prices + ([usual_hist] if usual_hist else [])
         if len(ref) >= 3:
-            cap = market_cap(cfg, o, d, cabin)
-            usual[(cabin, o, d)] = min(statistics.median(ref), cap) if cap else statistics.median(ref)
+            usual[(cabin, o, d)] = statistics.median(ref)
 
     deals = []
     for (cabin, o, d), ts in by_route.items():
         if (cabin, o, d) not in usual:
             continue
-        u = usual[(cabin, o, d)]
         t = min(ts, key=lambda x: x.price_eur)
-        ratio = t.price_eur / u
+        ratio = t.price_eur / usual[(cabin, o, d)]
+        # what we SAY is usual stays realistic; the deal must still be clearly under that realistic price
+        cap = market_cap(cfg, o, d, cabin)
+        u = min(usual[(cabin, o, d)], cap) if cap else usual[(cabin, o, d)]
+        if cap and t.price_eur > 0.85 * u:
+            continue
         eco_note = ""
         if cabin == "economy":
             if ratio > deal_ratio:
