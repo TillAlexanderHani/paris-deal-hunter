@@ -57,7 +57,9 @@ def _best(a: Leg | None, b: Leg) -> Leg:
 def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> list[Deal]:
     aw = cfg.awards
     program = aw.get("program", "flyingblue")
-    homes = set(cfg.home_group)
+    # via_hubs: awards priced from a hub (e.g. Paris) that the home city reaches with a connection
+    hubs = [h for h in aw.get("via_hubs", []) if h not in cfg.home_group]
+    homes = set(cfg.home_group) | set(hubs)
     min_km = float(aw.get("longhaul_min_km", 3000))
     an = aw.get("anomaly", {})
     max_ratio = an.get("max_ratio", {})
@@ -172,11 +174,17 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
         tail = []
         lo, hi_n = return_window(cfg, cfg.distance_km(main_home, far))
         if out:
-            d_main, comp = best_complement(cfg, daily, far, "back", [x.date for x in out[1]["legs"]], lo, hi_n)
+            d_main, comp = best_complement(cfg, daily, far, "back", [x.date for x in out[1]["legs"]], lo, hi_n, homes)
         else:
-            d_main, comp = best_complement(cfg, daily, far, "out", [x.date for x in back[1]["legs"]], lo, hi_n)
+            d_main, comp = best_complement(cfg, daily, far, "out", [x.date for x in back[1]["legs"]], lo, hi_n, homes)
         main_leg = next(x for x in main["legs"] if x.date == d_main)
-        if main_home != cfg.home:
+        if main_home in hubs:
+            me = cfg.city_name(cfg.home)
+            title = title.replace(home_name, f"{me} (via {home_name})", 1)
+            tail.append(f"Prix en miles au départ {'d’' if home_name[:1] in 'AEIOUY' else 'de '}{home_name}"
+                        f" : depuis {me}, Flying Blue facture souvent la correspondance Air France / KLM "
+                        f"au même prix ou presque, à vérifier sur airfrance.fr")
+        elif main_home != cfg.home:
             tr = cfg.raw.get("general", {}).get("nearby_transport", "train")
             via = (f"{tr} jusqu’{names.a(home_name)}" if out else f"Arrivée {names.a(home_name)}, puis {tr}")
             lon = daily.get((cabin, "out" if out else "back", cfg.home, far))
@@ -195,7 +203,8 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
             deals[-1].badge = f"Billet Prime Flying Blue · vol {carriers}, réservable avec tes miles"
         deals[-1].meta = {"cabin": cabin, "far": far, "home": main_home, "direction": "out" if out else "back",
                           "date": d_main.isoformat(), "miles": main["floor"], "taxes": main_leg.taxes_eur,
-                          "window": [lo, hi_n], "award_comp": comp}
+                          "window": [lo, hi_n], "award_comp": comp,
+                          "cash_home": cfg.home if main_home in hubs else main_home}
         deals[-1].strong = main["strong"]
         deals[-1].both = bool(out and back)
 
@@ -213,10 +222,12 @@ def return_window(cfg: Config, km: float) -> tuple[int, int]:
     return tuple(short) if km < float(rw.get("long_km", 4000)) else tuple(long_)
 
 
-def best_complement(cfg: Config, daily, far: str, direction: str, dates: list[dt.date], lo: int, hi: int):
+def best_complement(cfg: Config, daily, far: str, direction: str, dates: list[dt.date], lo: int, hi: int,
+                    homes=None):
     """For each candidate date of the anomaly, the cheapest award leg the other way (any cabin) inside the
     trip window, valued at your cost of a mile. Returns (chosen anomaly date, complement or None)."""
     mv = cfg.mile_value
+    homes = homes or set(cfg.home_group)
     best_date, best = dates[0], None
     for d0 in dates:
         if direction == "back":
@@ -224,7 +235,7 @@ def best_complement(cfg: Config, daily, far: str, direction: str, dates: list[dt
         else:
             span = [d0 - dt.timedelta(days=k) for k in range(lo, hi + 1)]
         for (cab, dr, h, f), days in daily.items():
-            if f != far or dr != direction or h not in cfg.home_group:
+            if f != far or dr != direction or h not in homes:
                 continue
             for d in span:
                 l = days.get(d)

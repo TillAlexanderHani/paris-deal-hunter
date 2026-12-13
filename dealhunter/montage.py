@@ -2,8 +2,8 @@
 
 An award anomaly can be the outbound (home -> far) or the return (far -> home). The other way is
 either another award (already in the year of seats.aero Pro data, any cabin) or the cheapest one-way
-economy cash ticket, inside a smart trip length (Europe 2-21 nights, long haul 7-31 nights). A deal
-with no affordable other way is dropped. The anomaly leg is valued against the same leg paid in cash.
+economy cash ticket, inside a smart trip length (Europe 2-21 nights, long haul 7-31 nights). A great
+one-way with no easy other way is still sent, with a note. The anomaly leg is valued against the same leg paid in cash.
 """
 from __future__ import annotations
 
@@ -67,15 +67,16 @@ class Montage:
                 continue
             day = dt.date.fromisoformat(m["date"])
             home, far, out = m["home"], m["far"], m["direction"] == "out"
+            cash_home = m.get("cash_home", home)   # e.g. a deal from Paris for Bordeaux: cash way to Bordeaux
             lo, hi = m.get("window", [7, 31])
             cab = CABIN_FR.get(m["cabin"], m["cabin"])
             mv = mile_cost_cents / 100
 
             # the other way in cash (economy, any airline) inside the trip window
             if out:
-                cash = self.one_way(far, home, day + dt.timedelta(days=lo), day + dt.timedelta(days=hi))
+                cash = self.one_way(far, cash_home, day + dt.timedelta(days=lo), day + dt.timedelta(days=hi))
             else:
-                cash = self.one_way(home, far, day - dt.timedelta(days=hi), day - dt.timedelta(days=lo))
+                cash = self.one_way(cash_home, far, day - dt.timedelta(days=hi), day - dt.timedelta(days=lo))
             award = m.get("award_comp")
 
             options = []   # (cost valued at your mile cost, line)
@@ -98,11 +99,10 @@ class Montage:
                     txt = (f"Aller cash + retour en miles : aller éco {n(cash['price'])} € ({who}) + retour {cab} en miles "
                            f"{names.day(day)} = {n(m['miles'])} miles + {n(total)} €")
                 options.append((m["miles"] * mv + total, txt))
-            if not options:
-                log.info("montage: drop %s (no way %s within %d-%d nights)", d.title,
-                         "back" if out else "out", lo, hi)
-                continue
             options.sort(key=lambda x: x[0])
+            if not options:   # a great one-way stays a deal: just say the other way is to be organised
+                options = [(0, f"{'Retour' if out else 'Aller'} à organiser à part : rien de simple trouvé "
+                               f"entre {lo} et {hi} nuits")]
             lines = [("" if i == 0 else "Ou : ") + txt
                      + (" (le plus malin)" if i == 0 and len(options) > 1 else "")
                      for i, (_, txt) in enumerate(options)]
