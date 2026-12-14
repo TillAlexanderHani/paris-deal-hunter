@@ -15,7 +15,7 @@ from . import deals as D
 from . import digest, emailer, notify
 from . import links as L
 from . import names
-from . import partner
+from . import partner, promo
 from .hotels import Hotels
 from .montage import Montage
 from .names import n as n_
@@ -300,6 +300,9 @@ def main(argv: list[str] | None = None) -> int:
         "cash": D.cash_deals(cfg, sky, store, today, record=deep),
         "weekend": D.weekend_deals(cfg, award_legs + week_cash, store, today, record=deep),
     }
+    # Flying Blue Promo Rewards spotted in the year of seats.aero Pro data: first in the e-mail
+    if deep and partner.available() and cfg.raw.get("promo", {}).get("enabled", True):
+        found["awards"] = promo.to_deals(cfg, promo.find(cfg, award_legs, store, today)) + found["awards"]
     store.prune(cfg.history_days)
 
     dg = cfg.digest

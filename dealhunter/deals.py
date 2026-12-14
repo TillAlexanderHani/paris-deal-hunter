@@ -128,11 +128,15 @@ def award_deals(cfg: Config, legs: list[Leg], store: Store, today: dt.date) -> l
     # one deal per (cabin, far city): best home for each direction
     deals: list[Deal] = []
     groups: dict[tuple, dict] = defaultdict(dict)
+    mv = cfg.mile_value
+    pos = {k: float(v) for k, v in aw.get("position_cost_eur", {}).items()}
+
+    def real_cost(home, info):   # miles at your cost + taxes + getting to that departure city
+        return info["floor"] * mv + info["legs"][0].taxes_eur + (0 if home == cfg.home else pos.get(home, 0))
+
     for (cabin, direction, home, far), info in flagged.items():
         cur = groups[(cabin, far)].get(direction)
-        better = cur is None or (info["floor"], home != cfg.home, info["legs"][0].taxes_eur) < \
-            (cur[1]["floor"], cur[0] != cfg.home, cur[1]["legs"][0].taxes_eur)
-        if better:
+        if cur is None or real_cost(home, info) < real_cost(*cur):
             groups[(cabin, far)][direction] = (home, info)
 
     for (cabin, far), dirs in groups.items():

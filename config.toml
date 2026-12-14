@@ -150,8 +150,8 @@ destinations = ["BKK", "HKT", "CNX", "SGN", "HAN", "DAD", "SIN", "KUL", "DPS", "
 [digest]
 max_cash = 2
 max_weekends = 2
-max_awards = 1
-max_total = 3                      # au plus 3 deals par e-mail, les meilleurs toutes rubriques confondues
+max_awards = 2
+max_total = 4                      # au plus 4 deals par e-mail, les meilleurs toutes rubriques confondues
 travellers = 1                     # prix par personne
 greeting = "Maëlle"                # remplaçable par le secret EMAIL_GREETING
 tutoiement = true
@@ -178,7 +178,7 @@ SEL = ["ICN", "GMP"]
 BRU = ["BRU", "CRL"]
 
 [hotels]
-enabled = true
+enabled = false                    # plus d'hôtels dans l'e-mail
 min_rating = 8.0                   # note des voyageurs sur 10
 min_reviews = 100
 max_km = 3.0                       # distance du centre-ville
@@ -188,3 +188,13 @@ exclude_words = ["hostel", "hostal", "auberge", "dorm", "bedmates", "capsule", "
                  "albergue", "ostello", "jugendherberge", "a&o", "generator", "meininger", "st christopher",
                  "wombat", "mad monkey", "selina"]
 count = 2
+
+# ---------------------------------------------------------------------------
+# Promo Rewards Flying Blue : lignes soudain à -20 % et plus dans l'année de données seats.aero Pro,
+# en tête de l'e-mail avec les dates à ce prix (comparaison avec le scan précédent).
+# ---------------------------------------------------------------------------
+[promo]
+enabled = true
+price_ratio = 0.80
+min_dates = 4
+max_alerts = 2
