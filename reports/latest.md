@@ -1,4 +1,4 @@
-# SkyTeam Deal Hunter — lun 14 déc. 17:28 UTC
+# SkyTeam Deal Hunter — mar 15 déc. 02:52 UTC
 
 ## Anomalies flying blue · miles
 
@@ -23,18 +23,22 @@ Rien d'exceptionnel aujourd'hui.
 
 ## Week-ends
 
-**Paris ⇄ Dublin**  
-75 € aller-retour par personne (habituellement ~190 € sur cette ligne)  
-Du jeudi 25 mars au dimanche 28 mars · 3 nuits sur place  
-Ça marche aussi en 4 nuits pour 108 €  
-[Voir ce vol sur Google Vols](https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMjVqBRIDUEFScgUSA0RVQhoaEgoyMDI3LTAzLTI4agUSA0RVQnIFEgNQQVJAAUgBmAEB&hl=fr&gl=FR&curr=EUR)
+**Paris ⇄ Palma de Majorque**  
+76 € aller-retour par personne (habituellement ~280 € sur cette ligne)  
+Du vendredi 12 février au lundi 15 février · 3 nuits sur place  
+[Voir ce vol sur Google Vols](https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTJqBRIDUEFScgUSA1BNSRoaEgoyMDI3LTAyLTE1agUSA1BNSXIFEgNQQVJAAUgBmAEB&hl=fr&gl=FR&curr=EUR)
 
-**Paris ⇄ Ibiza**  
-59 € aller-retour par personne (habituellement ~110 € sur cette ligne)  
-Du vendredi 12 février au dimanche 14 février · 2 nuits sur place  
-[Voir ce vol sur Google Vols](https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTJqBRIDUEFScgUSA0lCWhoaEgoyMDI3LTAyLTE0agUSA0lCWnIFEgNQQVJAAUgBmAEB&hl=fr&gl=FR&curr=EUR)
+**Paris ⇄ Tenerife**  
+112 € aller-retour par personne (habituellement ~255 € sur cette ligne)  
+Du jeudi 25 mars au dimanche 28 mars · 3 nuits sur place  
+[Voir ce vol sur Google Vols](https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDMtMjVqBRIDUEFScgUSA1RGUxoaEgoyMDI3LTAzLTI4agUSA1RGU3IFEgNQQVJAAUgBmAEB&hl=fr&gl=FR&curr=EUR)
+
+**Paris ⇄ Cracovie**  
+85 € aller-retour par personne (habituellement ~175 € sur cette ligne)  
+Du vendredi 12 février au lundi 15 février · 3 nuits sur place  
+[Voir ce vol sur Google Vols](https://www.google.com/travel/flights/search?tfs=GhoSCjIwMjctMDItMTJqBRIDUEFScgUSA0tSSxoaEgoyMDI3LTAyLTE1agUSA0tSS3IFEgNQQVJAAUgBmAEB&hl=fr&gl=FR&curr=EUR)
 
 ---
 - Miles : données seats.aero en cache, 60 jours maximum. Vérifie sur airfrance.fr avant de transférer des points (Amex France → Flying Blue 5:4) ; Flying Blue peut mettre un billet en attente.
 - Cash SkyTeam : Kiwi, aller-retour, jusqu'à 10 mois. Week-ends : prix les plus bas du jour, bagage cabine non garanti sur les low-cost.
-- Appels : {'seats.aero-pro': 66, 'seats.aero': 60, 'kiwi': 208, 'skiplagged': 168}
+- Appels : {'seats.aero-pro': 67, 'seats.aero': 60, 'kiwi': 208, 'skiplagged': 168}
