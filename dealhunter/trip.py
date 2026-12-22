@@ -91,6 +91,8 @@ class TripScan:
                         break
                     trips = self._kiwi(dest, cabin, sky)
                     time.sleep(interval)
+                    if not sky:   # Maëlle prefers paying a bit more to avoid the Chinese carriers
+                        trips = [x for x in trips if not set(x["carriers"]) & CHINESE]
                     if trips:
                         best = min(trips, key=lambda x: x["price"])
                         res.setdefault(dest, {})[f"{cabin}|{'skyteam' if sky else 'any'}"] = best
@@ -160,22 +162,29 @@ def _award_deal(cfg: Config, dest: str, a: dict, cash_ref: float | None) -> Deal
     return d
 
 
+# Chinese airlines: excluded from the "cheapest" picks of the trip (Maëlle's preference)
+CHINESE = {"CA", "MU", "CZ", "HU", "MF", "3U", "HO", "9C", "ZH", "SC", "FM", "KN", "GS", "JD", "8L", "GJ", "TV",
+           "EU", "DZ", "G5", "PN", "QW", "Y8", "NS", "BK", "UQ", "DR", "A6", "RY", "OQ", "KY", "FU", "GX", "JR",
+           "AQ", "GT", "HX", "UO", "NX"}
+
+
 def build_deals(cfg: Config, cash: dict, awards: dict) -> list[Deal]:
     t = cfg.raw.get("trip", {})
     deals: list[Deal] = []
-    eco_any = sorted(((v["economy|any"]["price"], k) for k, v in cash.items() if "economy|any" in v))
-    # 1. the cheapest destinations for these dates (any airline)
-    for price, dest in eco_any[: int(t.get("top_cheapest", 3))]:
-        deals.append(_cash_deal(cfg, dest, cash[dest]["economy|any"], "le moins cher pour tes dates", "any"))
-    # 2. the best Flying Blue option (Air France / KLM / SkyTeam), whatever the destination
+    # 1. Flying Blue first (Air France / KLM / SkyTeam): what she prefers, even a little more expensive
     sky = sorted(((v["economy|skyteam"]["price"], k) for k, v in cash.items() if "economy|skyteam" in v))
-    for price, dest in sky[: int(t.get("top_flying_blue", 2))]:
-        if any(d.badge_kind == "skyteam" and d.meta["city"] == dest for d in deals):
-            continue
+    for price, dest in sky[: int(t.get("top_flying_blue", 3))]:
         any_p = cash[dest].get("economy|any", {}).get("price")
         label = "meilleure option Flying Blue" + (f", +{n(price - any_p)} € par rapport au moins cher"
                                                   if any_p and price > any_p + 5 else "")
         deals.append(_cash_deal(cfg, dest, cash[dest]["economy|skyteam"], label, "skyteam"))
+    # 2. the cheapest destinations for these dates (other airlines, no Chinese carriers)
+    eco_any = sorted(((v["economy|any"]["price"], k) for k, v in cash.items() if "economy|any" in v))
+    for price, dest in eco_any[: int(t.get("top_cheapest", 2))]:
+        sp = cash[dest].get("economy|skyteam", {}).get("price")
+        if sp and sp <= price * 1.15:
+            continue    # Flying Blue is within 15 %: already the better choice
+        deals.append(_cash_deal(cfg, dest, cash[dest]["economy|any"], "le moins cher pour tes dates", "any"))
     # 3. award round trips (cheapest in miles per cabin)
     for cabin in ("economy", "premium", "business"):
         opts = sorted(((a["miles"], k[0]) for k, a in awards.items() if k[1] == cabin))
