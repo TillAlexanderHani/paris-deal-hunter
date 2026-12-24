@@ -15,7 +15,7 @@ from . import deals as D
 from . import digest, emailer, notify
 from . import links as L
 from . import names
-from . import partner, promo
+from . import fly4free, partner, promo
 from .hotels import Hotels
 from .montage import Montage
 from .names import n as n_
@@ -301,6 +301,11 @@ def main(argv: list[str] | None = None) -> int:
         "weekend": D.weekend_deals(cfg, award_legs + week_cash, store, today, record=deep),
     }
     # Flying Blue Promo Rewards spotted in the year of seats.aero Pro data: first in the e-mail
+    fc = cfg.raw.get("fly4free", {})
+    if deep and fc.get("enabled", True):     # error fares / flash sales spotted by the Fly4free team
+        f4 = fly4free.fetch(now, int(fc.get("max_age_days", 4)))
+        found["cash"] = fly4free.to_deals(cfg, f4, int(fc.get("max_items", 2))) + found["cash"]
+        stats["fly4free"] = len(f4)
     if deep and partner.available() and cfg.raw.get("promo", {}).get("enabled", True):
         found["awards"] = promo.to_deals(cfg, promo.find(cfg, award_legs, store, today)) + found["awards"]
     store.prune(cfg.history_days)
@@ -393,7 +398,7 @@ def main(argv: list[str] | None = None) -> int:
     teaser = next((d for sec in ("cash", "awards", "weekend") for d in new.get(sec, [])), None)
     subject = base
     if teaser:
-        dest = teaser.title.split(" · ")[0].split(" ⇄ ")[-1].split(" → ")[-1]
+        dest = teaser.title.split(" · ")[0]          # the whole route, in the order of travel
         if teaser.price_eur:
             price = f"{n_(teaser.price_eur)} €"
         else:   # award: "en Premium à 30 000 miles"

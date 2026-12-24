@@ -18,7 +18,7 @@ import logging
 import statistics
 from collections import defaultdict
 
-from . import names
+from . import links as L, names
 from .config import Config
 from .models import Leg
 from .names import n
@@ -160,14 +160,21 @@ def to_deals(cfg: Config, items: list[dict]):
         cab = CABIN_FR.get(it["cabin"], it["cabin"])
         far_name, home_name = cfg.city_name(it["far"]), cfg.city_name(cfg.home)
         ways = {d: (h, dates) for d, h, dates in it["ways"]}
-        title = f"{home_name} {'⇄' if len(ways) > 1 else ('→' if 'out' in ways else '←')} {far_name} · {cab}"
+        # always written in the order of travel: "Cincinnati → Paris" for a return-only promo
+        route = (f"{home_name} ⇄ {far_name}" if len(ways) > 1 else
+                 f"{home_name} → {far_name}" if "out" in ways else f"{far_name} → {home_name}")
+        title = f"{route} · {cab}"
+        d_, (h_, dates_) = next(iter(ways.items()))
+        home_ap, far_ap = cfg.expand(h_)[0], cfg.expand(it["far"])[0]
+        o_, t_ = (home_ap, far_ap) if d_ == "out" else (far_ap, home_ap)
+        link = L.afkl(o_, t_, min(dates_), None, cabin=it["cabin"], miles=True)
         lines = [f"{n(it['miles'])} miles + {n(it['taxes'])} € l'aller (−{it['pct']:.0f} % : promo Flying Blue probable)"]
         if "out" in ways:
             lines.append(f"Aller à ce prix : {names.date_list(ways['out'][1], 8)}")
         if "back" in ways:
             lines.append(f"Retour à ce prix : {names.date_list(ways['back'][1], 8)}")
         d = Deal("awards", f"promo|{it['cabin']}|{it['far']}|{it['miles']}", it["miles"], 1 - it["pct"] / 100,
-                 title, lines, [("Réserver en miles sur airfrance.fr", "https://wwws.airfrance.fr/")],
+                 title, lines, [("Réserver en miles sur airfrance.fr", link)],
                  strong=True, badge="Promo Flying Blue · billet Prime", badge_kind="miles")
         d.both = len(ways) > 1
         out.append(d)

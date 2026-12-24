@@ -20,9 +20,10 @@ log = logging.getLogger(__name__)
 SECTIONS = [
     ("skyteam", "Avec Air France · KLM", "Billets payés : ils rapportent des miles et des XP Flying Blue."),
     ("miles", "Avec les miles Flying Blue", "Billet Prime, payé en miles."),
+    ("other", "Super promos repérées ailleurs", "Trouvées par Fly4free, spécialiste des erreurs de prix, sur d'autres compagnies : pas de miles Flying Blue."),
     ("lowcost", "Petits prix low-cost", "easyJet, Volotea, Ryanair… Très bon marché, mais sans miles Flying Blue et avec le bagage en supplément."),
 ]
-BADGE = {"skyteam": ("#eef2fa", "#14213d"), "lowcost": ("#f7f1e8", "#7a5a2e"), "miles": ("#eef5f0", "#2f5d46")}
+BADGE = {"other": ("#f3eef7", "#4b2e6b"), "skyteam": ("#eef2fa", "#14213d"), "lowcost": ("#f7f1e8", "#7a5a2e"), "miles": ("#eef5f0", "#2f5d46")}
 # airline name colour at the top of each card
 AIRLINE_COLOUR = {"easyjet": "#e0610e", "ryanair": "#0d3a8c", "volotea": "#b0187a", "vueling": "#b8860b",
                   "transavia": "#00a16b", "air france": "#0b2f7a", "klm": "#0a7ec2"}
@@ -94,7 +95,8 @@ def _title(d: Deal, home: str) -> str:
     cabin = (f'<div style="font-family:{SANS};font-size:12px;letter-spacing:.12em;text-transform:uppercase;'
              f'color:{MUTED};margin-top:4px">{_esc(rest)}</div>' if rest else "")
     return (f'<div style="font-family:{FONT};font-size:26px;line-height:1.2;color:{INK};margin-top:14px">'
-            f'{_esc(origin)} <span style="color:{GOLD}">–</span> <span style="color:{DEST}">{_esc(dest)}</span></div>{cabin}')
+            f'{_esc(origin)} <span style="color:{GOLD}">{(sep or " ⇄ ").strip()}</span> '
+            f'<span style="color:{DEST}">{_esc(dest)}</span></div>{cabin}')
 
 
 def _airline_row(d: Deal) -> str:

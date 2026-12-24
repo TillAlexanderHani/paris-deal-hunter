@@ -193,6 +193,11 @@ count = 2
 # Promo Rewards Flying Blue : lignes soudain à -20 % et plus dans l'année de données seats.aero Pro,
 # en tête de l'e-mail avec les dates à ce prix (comparaison avec le scan précédent).
 # ---------------------------------------------------------------------------
+[fly4free]
+enabled = true                     # super promos et erreurs de prix repérées par Fly4free, au départ de Paris
+max_items = 2
+max_age_days = 4
+
 [promo]
 enabled = true
 price_ratio = 0.80
